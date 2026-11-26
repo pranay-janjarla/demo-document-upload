@@ -1,0 +1,1188 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vaultline Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: dark fixed left rail + fluid work area. The document table is the hero; chrome stays quiet. */
+:root{
+  --bg:#F5F5F6; --surface:#FFFFFF; --surface-2:#F0F0F2; --line:#E2E2E6; --line-strong:#C6C7CD;
+  --ink:#17181C; --ink-2:#55575F; --ink-3:#8A8C94;
+  --accent:#1E3A8A; --accent-strong:#172C6B; --accent-ink:#FFFFFF; --accent-soft:#E7ECF8;
+  --rail:#17181C; --rail-ink:#C9CBD1; --rail-muted:#8A8D96; --rail-strong:#FFFFFF; --rail-active:#262830; --rail-line:#2E3038; --rail-accent:#93A9EE;
+  --danger:#B93A2B; --danger-soft:#FBE8E4; --on-color:#FFFFFF;
+  --t-pdf:#B5473A; --t-doc:#2F5DA8; --t-xls:#4A7A5E; --t-img:#6A55A8; --t-oth:#6E7079;
+  --overlay:rgba(12,13,16,.5); --shadow:0 1px 2px rgba(20,21,26,.06),0 6px 20px rgba(20,21,26,.07); --shadow-lg:0 18px 50px rgba(20,21,26,.22);
+  --font-display:'Plus Jakarta Sans','Inter',system-ui,sans-serif;
+  --font-body:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --font-mono:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;
+  --r-sm:7px; --r-md:11px; --r-lg:16px;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#111215; --surface:#18191D; --surface-2:#1F2025; --line:#2C2D33; --line-strong:#3D3F47;
+  --ink:#ECECEF; --ink-2:#B0B2B9; --ink-3:#7F818A;
+  --accent:#4C6FD1; --accent-strong:#AFC1F4; --accent-ink:#FFFFFF; --accent-soft:#1B2440;
+  --rail:#0B0C0E; --rail-active:#1E2026; --rail-line:#24262C;
+  --danger:#EE8270; --danger-soft:#3A201C; --overlay:rgba(0,0,0,.6); --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.25);
+  color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#111215; --surface:#18191D; --surface-2:#1F2025; --line:#2C2D33; --line-strong:#3D3F47;
+  --ink:#ECECEF; --ink-2:#B0B2B9; --ink-3:#7F818A;
+  --accent:#4C6FD1; --accent-strong:#AFC1F4; --accent-ink:#FFFFFF; --accent-soft:#1B2440;
+  --rail:#0B0C0E; --rail-active:#1E2026; --rail-line:#24262C;
+  --danger:#EE8270; --danger-soft:#3A201C; --overlay:rgba(0,0,0,.6); --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.25);
+  color-scheme:dark;
+}
+
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 var(--font-body);-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+h1,h2,h3{font-family:var(--font-display);margin:0;text-wrap:balance;letter-spacing:-.015em}
+p{margin:0}
+[hidden]{display:none!important}
+.num{font-variant-numeric:tabular-nums}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+svg.i{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+svg.i.sm{width:15px;height:15px}
+.eyebrow{font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3);font-weight:600}
+.muted{color:var(--ink-3)}
+
+/* Buttons */
+.btn{height:36px;padding:0 14px;border-radius:var(--r-sm);border:1px solid var(--line);background:var(--surface);display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;font-weight:500;white-space:nowrap;transition:background .15s,border-color .15s}
+.btn:hover{border-color:var(--line-strong);background:var(--surface-2)}
+.btn-primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn-primary:hover{background:var(--accent-strong);border-color:var(--accent-strong)}
+.btn-lg{height:44px;font-size:15px}
+.btn[disabled]{opacity:.55;cursor:default}
+.link{border:0;background:none;padding:0;color:var(--accent);font-weight:500;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.icon-btn{width:32px;height:32px;display:inline-grid;place-items:center;border-radius:var(--r-sm);border:1px solid transparent;background:none;cursor:pointer;color:var(--ink-2)}
+.icon-btn:hover{background:var(--surface-2);border-color:var(--line);color:var(--ink)}
+.icon-btn.danger:hover{color:var(--danger);background:var(--danger-soft);border-color:transparent}
+
+/* Inputs */
+.input{height:36px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface);padding:0 10px;min-width:0;width:100%}
+.input:hover{border-color:var(--line-strong)}
+.input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.field{display:flex;flex-direction:column;gap:5px;min-width:0}
+.field > label{font-size:12px;color:var(--ink-2);font-weight:500}
+
+/* Avatar + type badge */
+.av{width:32px;height:32px;border-radius:50%;display:inline-grid;place-items:center;font-size:12px;font-weight:600;color:var(--on-color);flex:none;letter-spacing:.02em}
+.av.sm{width:24px;height:24px;font-size:10px}
+.av.lg{width:38px;height:38px;font-size:13px}
+.tb{width:32px;height:38px;flex:none;border-radius:4px;position:relative;display:grid;place-items:end center;padding-bottom:6px;font:500 8.5px/1 var(--font-mono);color:var(--on-color);letter-spacing:.03em;clip-path:polygon(0 0,70% 0,100% 22%,100% 100%,0 100%)}
+.tb::after{content:"";position:absolute;top:0;right:0;width:30%;height:22%;background:rgba(255,255,255,.35);clip-path:polygon(0 0,100% 100%,0 100%)}
+.tdot{width:8px;height:8px;border-radius:2px;display:inline-block;flex:none}
+
+/* ---------- Login ---------- */
+.login{min-height:100%;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}
+.login-brand{background:var(--rail);color:var(--rail-ink);padding-block:48px;padding-left:max(28px,5vw);padding-right:max(28px,4vw);display:flex;flex-direction:column;gap:32px;position:relative;overflow:hidden}
+.brand{display:flex;align-items:center;gap:10px;color:var(--rail-strong);font-family:var(--font-display);font-weight:800;font-size:18px;letter-spacing:-.01em}
+.brand-mark{width:32px;height:32px;border-radius:9px;background:var(--accent);display:grid;place-items:center;color:var(--accent-ink);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--rail-accent) 45%,transparent)}
+.login-brand h1{color:var(--rail-strong);font-size:clamp(30px,3.6vw,46px);line-height:1.08;max-width:15ch;font-weight:800}
+.login-brand .lede{max-width:46ch;font-size:15.5px;line-height:1.6}
+.points{list-style:none;margin:0;padding:0;display:grid;gap:16px;max-width:46ch}
+.points li{display:grid;grid-template-columns:36px 1fr;gap:12px;align-items:start}
+.points .pi{width:36px;height:36px;border-radius:10px;background:var(--rail-active);display:grid;place-items:center;color:var(--rail-accent)}
+.points b{color:var(--rail-strong);font-weight:600;display:block}
+.points span{font-size:13.5px;color:var(--rail-muted)}
+.stack{position:absolute;right:-40px;bottom:-30px;width:300px;height:260px;pointer-events:none;opacity:.9}
+.sheet{position:absolute;width:190px;height:240px;border-radius:12px;background:var(--rail-active);border:1px solid var(--rail-line)}
+.sheet:nth-child(1){right:120px;bottom:0;transform:rotate(-10deg)}
+.sheet:nth-child(2){right:60px;bottom:10px;transform:rotate(-2deg)}
+.sheet:nth-child(3){right:0;bottom:24px;transform:rotate(7deg);background:var(--accent);border-color:color-mix(in srgb,var(--rail-accent) 40%,transparent)}
+.demo-tag{margin-top:auto;display:inline-flex;align-self:flex-start;gap:8px;align-items:center;font-size:12px;color:var(--rail-muted);border:1px solid var(--rail-line);border-radius:999px;padding:5px 12px}
+.login-main{display:flex;align-items:center;justify-content:center;padding-block:48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.login-card{width:100%;max-width:430px;display:flex;flex-direction:column;gap:26px}
+.login-card h2{font-size:26px}
+.login-form{display:flex;flex-direction:column;gap:14px}
+.login-form .input{height:42px}
+.form-error{font-size:13px;color:var(--danger);background:var(--danger-soft);padding:8px 12px;border-radius:var(--r-sm)}
+.divider{display:flex;align-items:center;gap:12px;color:var(--ink-3);font-size:12px}
+.divider::before,.divider::after{content:"";height:1px;background:var(--line);flex:1}
+.accounts{display:grid;gap:8px}
+.account{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r-md);background:var(--surface);cursor:pointer;text-align:left;width:100%;transition:border-color .15s,transform .15s}
+.account:hover{border-color:var(--accent);transform:translateY(-1px)}
+.account .who{display:flex;flex-direction:column;min-width:0;flex:1}
+.account .who b{font-weight:600}
+.account .who span{font-size:12.5px;color:var(--ink-3)}
+.role-pill{font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--surface-2);color:var(--ink-2);border:1px solid var(--line)}
+.role-pill.admin{background:var(--accent-soft);color:var(--accent-strong);border-color:transparent}
+
+/* ---------- Shell ---------- */
+.shell{display:grid;grid-template-columns:244px minmax(0,1fr);min-height:100%}
+.rail{background:var(--rail);color:var(--rail-ink);display:flex;flex-direction:column;padding:20px 14px;gap:4px;position:sticky;top:0;height:100vh}
+.rail .brand{padding:2px 8px 18px}
+.nav-label{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--rail-muted);padding:14px 10px 6px;font-weight:600}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;border:0;background:none;color:var(--rail-ink);cursor:pointer;width:100%;text-align:left;font-weight:500}
+.nav-item:hover{background:var(--rail-active)}
+.nav-item.active{background:var(--rail-active);color:var(--rail-strong)}
+.nav-item .count{margin-left:auto;font-size:12px;color:var(--rail-muted);font-variant-numeric:tabular-nums}
+.rail-foot{margin-top:auto;display:flex;flex-direction:column;gap:12px;border-top:1px solid var(--rail-line);padding-top:16px}
+.me{display:flex;gap:10px;align-items:center;padding:0 4px;min-width:0}
+.me .who{display:flex;flex-direction:column;min-width:0}
+.me b{color:var(--rail-strong);font-weight:600;font-size:13.5px}
+.me span{font-size:12px;color:var(--rail-muted)}
+.rail .btn{background:transparent;border-color:var(--rail-line);color:var(--rail-ink)}
+.rail .btn:hover{background:var(--rail-active)}
+.main{min-width:0;padding-block:28px 140px;padding-left:max(16px,3vw);padding-right:max(16px,3vw);display:flex;flex-direction:column;gap:20px}
+.page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.page-head h1{font-size:27px;font-weight:700}
+.page-head p{color:var(--ink-2);margin-top:4px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md)}
+.note{display:flex;gap:10px;align-items:center;padding:10px 14px;border-radius:var(--r-md);background:var(--accent-soft);color:var(--accent-strong);font-size:13.5px}
+
+/* Stats */
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.stat{padding:14px 16px;display:flex;flex-direction:column;gap:2px}
+.stat-v{font-family:var(--font-display);font-size:25px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.stat-k{font-size:12.5px;color:var(--ink-2)}
+.stat-d{font-size:12px;color:var(--ink-3)}
+
+/* Upload */
+.drop{border:1.5px dashed var(--line-strong);border-radius:var(--r-md);padding:22px;display:flex;align-items:center;gap:18px;flex-wrap:wrap;background:var(--surface);transition:background .15s,border-color .15s}
+.drop.over{border-color:var(--accent);background:var(--accent-soft)}
+.drop-icon{width:52px;height:52px;border-radius:13px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;flex:none}
+.drop-icon svg.i{width:24px;height:24px}
+.drop-text{flex:1 1 240px;min-width:0}
+.drop-text b{font-size:15px;font-weight:600}
+.drop-text p{font-size:13px;color:var(--ink-3)}
+.drop-ctrl{display:flex;gap:10px;align-items:end;flex-wrap:wrap}
+.drop-ctrl .field{width:170px}
+.queue{display:flex;flex-direction:column;gap:8px}
+.q-item{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 14px}
+.q-item .q-name{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar{height:6px;background:var(--surface-2);border-radius:99px;overflow:hidden;margin-top:6px}
+.bar > i{display:block;height:100%;background:var(--accent);width:0;transition:width .15s linear}
+.q-state{font-size:12px;color:var(--ink-3);font-variant-numeric:tabular-nums}
+.q-state.ok{color:var(--accent)}
+
+/* Filters */
+.filters{padding:14px 16px;display:flex;flex-direction:column;gap:14px}
+.f-row{display:flex;flex-wrap:wrap;gap:12px;align-items:end}
+.f-row > .field{flex:0 1 180px}
+.f-row > .field.grow{flex:1 1 260px}
+.search-box{position:relative}
+.search-box svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--ink-3)}
+.search-box .input{padding-left:34px}
+.types{gap:8px;align-items:center}
+.f-label{font-size:12px;color:var(--ink-2);font-weight:500;margin-right:4px}
+.chip-toggle{height:30px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:var(--surface);cursor:pointer;display:inline-flex;align-items:center;gap:7px;font-size:13px;color:var(--ink-2)}
+.chip-toggle:hover{border-color:var(--line-strong)}
+.chip-toggle[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-strong);font-weight:500}
+.chip-toggle .cnt{font-size:11.5px;color:var(--ink-3);font-variant-numeric:tabular-nums}
+.active-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-top:1px dashed var(--line);padding-top:12px;font-size:13px;color:var(--ink-2)}
+.af-chip{display:inline-flex;align-items:center;gap:4px;height:26px;padding:0 4px 0 10px;border-radius:999px;background:var(--surface-2);border:1px solid var(--line);font-size:12.5px;color:var(--ink)}
+.af-chip button{border:0;background:none;cursor:pointer;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;color:var(--ink-3);padding:0}
+.af-chip button:hover{background:var(--line);color:var(--ink)}
+.spacer{flex:1}
+
+/* Bulk bar */
+.bulk{position:sticky;top:12px;z-index:5;display:flex;align-items:center;gap:10px 12px;flex-wrap:wrap;padding:9px 10px 9px 16px;background:var(--ink);color:var(--bg);border-radius:var(--r-md);box-shadow:var(--shadow);animation:rise .18s ease-out}
+.bulk b{font-weight:600}
+.bulk .btn{background:transparent;border-color:color-mix(in srgb,var(--bg) 28%,transparent);color:var(--bg)}
+.bulk .btn:hover{background:color-mix(in srgb,var(--bg) 12%,transparent)}
+.bulk .btn-primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.bulk .btn-primary:hover{background:var(--accent-strong);border-color:var(--accent-strong)}
+.bulk .link{color:var(--bg)}
+.bulk-hint{display:flex;align-items:center;gap:8px;padding:10px 16px;border:1px dashed var(--line-strong);border-radius:var(--r-md);color:var(--ink-3);font-size:13px}
+@keyframes rise{from{transform:translateY(6px);opacity:.6}to{transform:none;opacity:1}}
+
+/* Table */
+.table-wrap{overflow-x:auto;border-radius:var(--r-md)}
+table{width:100%;border-collapse:collapse;min-width:760px}
+th{font-size:12px;font-weight:600;color:var(--ink-2);text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);background:var(--surface-2);white-space:nowrap}
+th.r,td.r{text-align:right}
+.sort{border:0;background:none;padding:0;cursor:pointer;display:inline-flex;gap:4px;align-items:center;font-weight:600;color:inherit;font-size:12px}
+.sort:hover{color:var(--ink)}
+.sort .arr{opacity:.35;font-size:10px}
+.sort.on .arr{opacity:1;color:var(--accent)}
+td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+tbody tr:last-child td{border-bottom:0}
+tbody tr{transition:background .1s}
+tbody tr:hover{background:var(--surface-2)}
+tbody tr.is-sel{background:var(--accent-soft)}
+tbody tr.selectable{cursor:pointer}
+.c-check{width:44px;padding-right:0}
+.c-check input{width:16px;height:16px;accent-color:var(--accent);cursor:pointer;vertical-align:middle}
+.c-act{width:1%;white-space:nowrap;text-align:right}
+.fname{display:flex;gap:12px;align-items:center;min-width:0}
+.fname-text{display:flex;flex-direction:column;min-width:0}
+.fn{font-weight:500;overflow-wrap:anywhere}
+.fsub{font-size:12px;color:var(--ink-3)}
+.owner{display:flex;gap:8px;align-items:center;white-space:nowrap}
+.cat{display:inline-block;padding:2px 9px;border-radius:999px;background:var(--surface-2);border:1px solid var(--line);font-size:12px;color:var(--ink-2);white-space:nowrap}
+.pill-new{display:inline-block;margin-left:8px;font-size:10.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;padding:1px 7px;border-radius:999px;background:var(--accent);color:var(--accent-ink);vertical-align:2px}
+.when{white-space:nowrap;color:var(--ink-2)}
+.empty{padding:48px 20px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px;color:var(--ink-2)}
+.empty .drop-icon{background:var(--surface-2);color:var(--ink-3)}
+.empty b{color:var(--ink);font-size:15px}
+
+/* Activity */
+.act{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line)}
+.act:last-child{border-bottom:0}
+.act .what b{font-weight:600}
+.act .what .t{color:var(--ink-2)}
+.verb{display:inline-block;font-size:11px;font-weight:600;padding:1px 8px;border-radius:999px;margin-right:6px;background:var(--surface-2);color:var(--ink-2);text-transform:uppercase;letter-spacing:.04em}
+.verb.up{background:var(--accent-soft);color:var(--accent-strong)}
+.verb.down{background:color-mix(in srgb,var(--t-doc) 16%,transparent);color:var(--t-doc)}
+.verb.del{background:var(--danger-soft);color:var(--danger)}
+
+/* Modal */
+.overlay{position:fixed;inset:0;background:var(--overlay);display:grid;place-items:center;padding:16px;z-index:50;animation:fade .15s}
+.modal{width:100%;max-width:500px;background:var(--surface);border-radius:var(--r-lg);box-shadow:var(--shadow-lg);padding:22px;display:flex;flex-direction:column;gap:16px;max-height:calc(100vh - 32px);overflow:auto}
+.modal h3{font-size:19px}
+.modal-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.opts{display:grid;gap:8px}
+.opt{display:grid;grid-template-columns:auto auto 1fr;gap:12px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:var(--r-md);cursor:pointer}
+.opt input{accent-color:var(--accent);width:16px;height:16px;margin:0}
+.opt:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+.opt .oi{width:36px;height:36px;border-radius:9px;background:var(--surface-2);display:grid;place-items:center;color:var(--ink-2)}
+.opt:has(input:checked) .oi{background:var(--accent);color:var(--accent-ink)}
+.opt b{font-weight:600;display:block}
+.opt span{font-size:12.5px;color:var(--ink-3)}
+.check-row{display:flex;gap:10px;align-items:center;font-size:13.5px;cursor:pointer}
+.check-row input{accent-color:var(--accent);width:16px;height:16px;margin:0}
+.preview{background:var(--surface-2);border-radius:var(--r-md);padding:10px 14px;font:12px/1.7 var(--font-mono);color:var(--ink-2);max-height:150px;overflow:auto;white-space:pre}
+.modal-foot{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+
+/* Toasts */
+.toasts{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;flex-direction:column;gap:8px;z-index:60;align-items:center;pointer-events:none;width:max-content;max-width:calc(100vw - 32px)}
+.toast{background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;box-shadow:var(--shadow-lg);display:flex;gap:9px;align-items:center;font-size:13.5px;animation:rise .2s ease-out}
+.toast.err{background:var(--danger);color:var(--on-color)}
+
+/* Demo guide */
+.guide{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));width:350px;max-width:calc(100vw - 32px);background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--shadow-lg);z-index:40;overflow:hidden}
+.guide-head{display:flex;align-items:center;gap:10px;padding:11px 12px 11px 14px;background:var(--rail);color:var(--rail-strong);cursor:pointer;border:0;width:100%;text-align:left}
+.guide-head b{font-family:var(--font-display);font-weight:700;font-size:14px}
+.guide-head .gp{font-size:12px;color:var(--rail-muted);margin-left:auto;font-variant-numeric:tabular-nums}
+.gbar{height:3px;background:var(--rail-active)}
+.gbar > i{display:block;height:100%;background:var(--accent);transition:width .3s}
+.g-body{padding:8px;max-height:min(56vh,460px);overflow:auto}
+.g-steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.g-step{display:grid;grid-template-columns:24px 1fr;gap:10px;padding:8px;border-radius:9px}
+.g-num{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--line-strong);display:grid;place-items:center;font-size:11px;font-weight:600;color:var(--ink-2);background:none;padding:0;cursor:pointer}
+.g-step.done .g-num{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.g-title{font-weight:500;font-size:13.5px;padding-top:1px}
+.g-step.done .g-title{color:var(--ink-3)}
+.g-step.current{background:var(--accent-soft)}
+.g-step.current .g-title{font-weight:600;color:var(--ink)}
+.g-detail{grid-column:2;display:flex;flex-direction:column;gap:8px;font-size:12.5px;color:var(--ink-2)}
+.g-say{border-left:2px solid var(--accent);padding:2px 0 2px 10px;color:var(--ink)}
+.g-say .eyebrow{display:block;font-size:10px;margin-bottom:2px}
+.g-foot{display:flex;gap:8px;justify-content:space-between;align-items:center;padding:8px 12px 12px;font-size:12px}
+.guide.collapsed .g-body,.guide.collapsed .g-foot{display:none}
+.g-foot .g-nav{display:flex;gap:8px;margin-left:auto}
+.g-foot .btn{height:32px;font-size:13px}
+.g-foot .btn-primary{min-width:92px}
+.kbd{font:500 10.5px/1 var(--font-mono);padding:2px 5px;border:1px solid var(--line);border-radius:4px;color:var(--ink-3)}
+.spot{outline:2px solid var(--accent);outline-offset:3px;animation:spot 1.1s ease-out 2}
+@keyframes spot{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 45%,transparent)}100%{box-shadow:0 0 0 14px transparent}}
+
+@media (max-width:1050px){ .stats{grid-template-columns:repeat(2,minmax(0,1fr))} }
+@media (max-width:860px){
+  .login{grid-template-columns:1fr}
+  .login-brand{padding-block:32px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+  .stack,.points{display:none}
+  .shell{grid-template-columns:1fr}
+  .rail{position:static;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;padding:10px 12px;gap:4px}
+  .rail .brand{padding:0 10px 0 4px;width:100%}
+  .nav-label{display:none}
+  .nav-item{width:auto}
+  .nav-item .count{display:none}
+  .rail-foot{margin:0 0 0 auto;border:0;padding:0;flex-direction:row;align-items:center}
+  .me .who{display:none}
+}
+@media (prefers-reduced-motion: reduce){ *{animation:none!important;transition:none!important} }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="modalRoot"></div>
+<aside id="guide" class="guide" aria-label="Demo walkthrough"></aside>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<script>
+/* =========================================================
+   Vaultline: clickable demo. All data lives in memory.
+   Refreshing the page resets the demo.
+   ========================================================= */
+const APP_NAME = 'Vaultline';
+const DEMO_PASSWORD = 'demo123';
+const MAX_BYTES = 25 * 1024 * 1024;
+const DAY = 86400000;
+
+const USERS = [
+  { id:'u1', name:'Aarav Mehta', email:'aarav@example.com', role:'member', dept:'Finance', hue:'#33498F' },
+  { id:'u2', name:'Sara Thomas', email:'sara@example.com', role:'member', dept:'Human Resources', hue:'#8C5B2E' },
+  { id:'u3', name:'Kabir Shah', email:'kabir@example.com', role:'member', dept:'Sales', hue:'#5B4B8A' },
+  { id:'u4', name:'Meera Iyer', email:'meera@example.com', role:'member', dept:'Operations', hue:'#9A3B55' },
+  { id:'admin', name:'Riya Kapoor', email:'admin@example.com', role:'admin', dept:'Administrator', hue:'#4A4D57' },
+];
+const CATEGORIES = ['Invoice','Contract','ID proof','Report','Payslip','Other'];
+const TYPE_GROUPS = ['PDF','Word','Spreadsheet','Image','Other'];
+const GROUP_COLOR = { PDF:'var(--t-pdf)', Word:'var(--t-doc)', Spreadsheet:'var(--t-xls)', Image:'var(--t-img)', Other:'var(--t-oth)' };
+
+// owner, file name, category, size KB, days ago
+const SEED = [
+  ['u1','Invoice_INV-2041.pdf','Invoice',184,2],
+  ['u1','Vendor_Agreement_Brightline.docx','Contract',96,11],
+  ['u1','Q3_Expense_Report.xlsx','Report',412,38],
+  ['u1','PAN_Card_Scan.png','ID proof',1250,64],
+  ['u1','Payslip_Oct_2026.pdf','Payslip',88,26],
+  ['u1','Travel_Reimbursement_Nov.csv','Report',14,5],
+  ['u2','Offer_Letter_Template.docx','Contract',72,19],
+  ['u2','Employee_Handbook_v4.pdf','Report',2380,47],
+  ['u2','Leave_Register_2026.xlsx','Report',236,3],
+  ['u2','Passport_Copy.jpg','ID proof',1840,82],
+  ['u2','Payslip_Oct_2026.pdf','Payslip',91,26],
+  ['u2','Onboarding_Checklist.txt','Other',6,9],
+  ['u3','Proposal_Harbor_Foods.pdf','Other',920,14],
+  ['u3','Sales_Pipeline_Nov.xlsx','Report',318,1],
+  ['u3','MSA_Harbor_Foods_Signed.pdf','Contract',1460,21],
+  ['u3','Invoice_INV-2087.pdf','Invoice',176,6],
+  ['u3','Aadhaar_Card.png','ID proof',1120,71],
+  ['u3','Client_Meeting_Notes_Q4.docx','Other',54,4],
+  ['u4','Warehouse_Lease_2027.pdf','Contract',3120,33],
+  ['u4','Inventory_Audit_Oct.xlsx','Report',684,29],
+  ['u4','Fleet_Insurance_Policy.pdf','Other',1980,58],
+  ['u4','Invoice_INV-2102.pdf','Invoice',203,0],
+  ['u4','Driving_Licence.jpg','ID proof',1530,95],
+  ['u4','Shipment_Log_Nov.csv','Report',41,2],
+  ['u4','Payslip_Oct_2026.pdf','Payslip',89,26],
+];
+
+const GUIDE = [
+  { id:'login-user', title:'Sign in as a team member', hint:'Click Aarav Mehta under "Demo accounts".',
+    say:'Every person gets their own login. Let\'s sign in as Aarav from Finance.' },
+  { id:'upload', title:'Upload a document', hint:'Drag any file from your desktop onto the upload box, or click Browse files.',
+    say:'Uploading is drag and drop. Each file gets a category so it is easy to find later.' },
+  { id:'private', title:'Show that each list is private', hint:'Point to the privacy note above the list, then click Sign out.',
+    say:'Aarav only ever sees Aarav\'s own documents. Nobody can browse a colleague\'s files.' },
+  { id:'login-admin', title:'Sign in as the administrator', hint:'Click Riya Kapoor (Admin). The file you just uploaded is marked New.',
+    say:'The administrator gets a different view: every document, from every person, in one place.' },
+  { id:'filter', title:'Filter across all documents', hint:'Try Owner = Kabir Shah, File type = PDF, or Uploaded = Last 30 days.',
+    say:'With hundreds of files, filters matter. Owner, category, file type and date all combine.' },
+  { id:'select', title:'Select several documents', hint:'Tick a few rows, or use the header checkbox to select every match.',
+    say:'Pick exactly the files you need, or everything that matches the filter in one click.' },
+  { id:'zip', title:'Download the selection as a ZIP', hint:'Click Download ZIP and keep "Folders by owner" ticked.',
+    say:'One click packages the selection into a single ZIP, with a folder for each person.' },
+  { id:'activity', title:'Show the activity log', hint:'Open Activity log in the left menu.',
+    say:'Every sign-in, upload and download is recorded, so there is a full audit trail.' },
+];
+
+/* ---------------- State ---------------- */
+let docs = [], activity = [], uploads = [];
+const state = {
+  user:null, view:'docs', loginError:'',
+  filters:null, sort:{ key:'uploadedAt', dir:'desc' },
+  selected:new Set(), newIds:new Set(), modal:null,
+  guideDone:new Set(), guideOpen:true,
+};
+const freshFilters = () => ({ q:'', owner:'all', category:'all', types:new Set(), date:'any', from:'', to:'' });
+
+function seed(){
+  const now = Date.now();
+  let n = 0;
+  docs = SEED.map(([ownerId,name,category,kb,ago],i) => {
+    const d = new Date(now - ago*DAY); d.setHours(9 + (i*7)%9, (i*13)%60, 0, 0);
+    if (d.getTime() > now) d.setTime(now - 40*60000);
+    return { id:'d'+(++n), ownerId, name, ext:extOf(name), category, size:kb*1024, uploadedAt:d.getTime() };
+  });
+  activity = [];
+  [...docs].sort((a,b)=>b.uploadedAt-a.uploadedAt).slice(0,7).reverse()
+    .forEach(d => activity.push({ at:d.uploadedAt, actor:d.ownerId, verb:'upload', text:d.name }));
+  activity.push({ at:now - DAY - 3*3600000, actor:'admin', verb:'download', text:'ZIP of 4 documents (Invoices, October)' });
+  activity.sort((a,b)=>b.at-a.at);
+  uploads = [];
+  state.selected.clear(); state.newIds.clear();
+}
+
+/* ---------------- Helpers ---------------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => 'x' + Math.random().toString(36).slice(2,9);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const userById = id => USERS.find(u => u.id === id);
+const docById = id => docs.find(d => d.id === id);
+const members = () => USERS.filter(u => u.role === 'member');
+const isAdmin = () => state.user && state.user.role === 'admin';
+function extOf(name){ const i = name.lastIndexOf('.'); return i > 0 ? name.slice(i+1).toLowerCase() : ''; }
+function typeGroup(ext){
+  if (ext === 'pdf') return 'PDF';
+  if (['doc','docx','odt','rtf'].includes(ext)) return 'Word';
+  if (['xls','xlsx','csv','ods'].includes(ext)) return 'Spreadsheet';
+  if (['png','jpg','jpeg','gif','webp','heic','svg'].includes(ext)) return 'Image';
+  return 'Other';
+}
+function fmtSize(b){
+  if (b < 1024) return b + ' B';
+  if (b < 1024*1024) return Math.round(b/1024) + ' KB';
+  if (b < 1024*1024*1024) return (b/1024/1024).toFixed(1) + ' MB';
+  return (b/1024/1024/1024).toFixed(2) + ' GB';
+}
+const dateFmt = new Intl.DateTimeFormat('en-GB',{ day:'numeric', month:'short', year:'numeric' });
+const timeFmt = new Intl.DateTimeFormat('en-GB',{ hour:'2-digit', minute:'2-digit' });
+function fmtWhen(ts){
+  const d = new Date(ts), t = new Date();
+  const sameDay = (a,b) => a.toDateString() === b.toDateString();
+  if (sameDay(d,t)) return 'Today, ' + timeFmt.format(d);
+  if (sameDay(d,new Date(t.getTime()-DAY))) return 'Yesterday, ' + timeFmt.format(d);
+  return dateFmt.format(d);
+}
+function timeAgo(ts){
+  const s = Math.round((Date.now()-ts)/1000);
+  if (s < 45) return 'just now';
+  if (s < 3600) return Math.round(s/60) + ' min ago';
+  if (s < 86400) return Math.round(s/3600) + ' h ago';
+  if (s < 7*86400) { const n = Math.round(s/86400); return n + (n === 1 ? ' day ago' : ' days ago'); }
+  return dateFmt.format(new Date(ts));
+}
+const initials = n => n.split(' ').map(p=>p[0]).join('').slice(0,2).toUpperCase();
+const avatar = (u, size='') => `<span class="av ${size}" style="background:${u.hue}" aria-hidden="true">${initials(u.name)}</span>`;
+function typeBadge(ext){
+  const g = typeGroup(ext);
+  return `<span class="tb" style="background:${GROUP_COLOR[g]}" aria-hidden="true">${esc((ext||'file').slice(0,4).toUpperCase())}</span>`;
+}
+const ICONS = {
+  download:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>',
+  upload:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>',
+  search:'<circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/>',
+  trash:'<polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>',
+  file:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>',
+  files:'<path d="M15 2H8a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7z"/><polyline points="15 2 15 7 20 7"/><path d="M4 7v13a2 2 0 0 0 2 2h10"/>',
+  users:'<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+  activity:'<polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>',
+  logout:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>',
+  x:'<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>',
+  check:'<polyline points="20 6 9 17 4 12"/>',
+  archive:'<polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5" rx="1"/><line x1="10" y1="12" x2="14" y2="12"/>',
+  lock:'<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+  shield:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+  filter:'<polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/>',
+  map:'<polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/>',
+  chevron:'<polyline points="6 9 12 15 18 9"/>',
+  refresh:'<polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>',
+  folder:'<path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>',
+  info:'<circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>',
+};
+const icon = (n, cls='') => `<svg class="i ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]}</svg>`;
+const logoMark = `<span class="brand-mark">${icon('folder')}</span>`;
+
+function toast(msg, kind=''){
+  const el = document.createElement('div');
+  el.className = 'toast ' + kind;
+  el.innerHTML = (kind === 'err' ? icon('info') : icon('check')) + '<span>' + esc(msg) + '</span>';
+  $('#toasts').appendChild(el);
+  setTimeout(() => el.remove(), 3600);
+}
+function log(verb, text){ activity.unshift({ at:Date.now(), actor:state.user.id, verb, text }); }
+function guideDone(id){
+  if (state.guideDone.has(id)) return;
+  state.guideDone.add(id); renderGuide();
+}
+
+/* ---------------- Sample file generation (so downloads open for real) ---------------- */
+const CRC_TABLE = (() => { const t = new Uint32Array(256); for (let n=0;n<256;n++){ let c=n; for (let k=0;k<8;k++) c = c & 1 ? 0xEDB88320 ^ (c>>>1) : c>>>1; t[n]=c>>>0; } return t; })();
+function crc32(u8){ let c = 0xFFFFFFFF; for (let i=0;i<u8.length;i++) c = CRC_TABLE[(c ^ u8[i]) & 0xFF] ^ (c>>>8); return (c ^ 0xFFFFFFFF) >>> 0; }
+
+// Minimal ZIP writer (store, no compression). entries: [{name, data: string|Blob|Uint8Array}]
+async function makeZip(entries, onProgress){
+  const enc = new TextEncoder(), parts = [], central = [];
+  let offset = 0;
+  const now = new Date();
+  const dTime = (now.getHours()<<11) | (now.getMinutes()<<5) | Math.floor(now.getSeconds()/2);
+  const dDate = ((now.getFullYear()-1980)<<9) | ((now.getMonth()+1)<<5) | now.getDate();
+  for (let i=0;i<entries.length;i++){
+    const e = entries[i];
+    const data = e.data instanceof Blob ? new Uint8Array(await e.data.arrayBuffer()) : typeof e.data === 'string' ? enc.encode(e.data) : e.data;
+    const nm = enc.encode(e.name), crc = crc32(data);
+    const lh = new DataView(new ArrayBuffer(30));
+    lh.setUint32(0,0x04034b50,true); lh.setUint16(4,20,true); lh.setUint16(6,0x0800,true); lh.setUint16(8,0,true);
+    lh.setUint16(10,dTime,true); lh.setUint16(12,dDate,true); lh.setUint32(14,crc,true);
+    lh.setUint32(18,data.length,true); lh.setUint32(22,data.length,true); lh.setUint16(26,nm.length,true); lh.setUint16(28,0,true);
+    parts.push(lh.buffer, nm, data);
+    const ch = new DataView(new ArrayBuffer(46));
+    ch.setUint32(0,0x02014b50,true); ch.setUint16(4,20,true); ch.setUint16(6,20,true); ch.setUint16(8,0x0800,true); ch.setUint16(10,0,true);
+    ch.setUint16(12,dTime,true); ch.setUint16(14,dDate,true); ch.setUint32(16,crc,true);
+    ch.setUint32(20,data.length,true); ch.setUint32(24,data.length,true); ch.setUint16(28,nm.length,true);
+    ch.setUint16(30,0,true); ch.setUint16(32,0,true); ch.setUint16(34,0,true); ch.setUint16(36,0,true); ch.setUint32(38,0,true); ch.setUint32(42,offset,true);
+    central.push(ch.buffer, nm);
+    offset += 30 + nm.length + data.length;
+    if (onProgress) onProgress((i+1)/entries.length);
+  }
+  const cdSize = central.reduce((s,p) => s + p.byteLength, 0);
+  const end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0,0x06054b50,true); end.setUint16(8,entries.length,true); end.setUint16(10,entries.length,true);
+  end.setUint32(12,cdSize,true); end.setUint32(16,offset,true);
+  return new Blob([...parts, ...central, end.buffer], { type:'application/zip' });
+}
+
+const xmlEsc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const ascii = s => String(s).replace(/[^\x20-\x7E]/g,'-');
+function docLines(d){
+  const o = userById(d.ownerId);
+  return [ d.name.replace(/\.[^.]+$/,'').replace(/_/g,' '),
+    'Owner: ' + o.name + ' (' + o.dept + ')', 'Category: ' + d.category, 'Uploaded: ' + dateFmt.format(new Date(d.uploadedAt)),
+    '', 'This is a sample file generated for the ' + APP_NAME + ' demo.', 'In the real platform this would be the original uploaded document.' ];
+}
+function sampleRows(d){
+  const rows = [['Reference','Date','Description','Amount (INR)','Status']];
+  const items = ['Office supplies','Client travel','Software licence','Courier charges','Team lunch','Hardware repair'];
+  items.forEach((it,i) => rows.push(['REF-' + (1040+i), dateFmt.format(new Date(d.uploadedAt - i*3*DAY)), it, String(1200 + i*875), i%3 ? 'Approved' : 'Pending']));
+  return rows;
+}
+function makePdf(lines){
+  let s = '';
+  lines.forEach((l,i) => {
+    const size = i === 0 ? 20 : 11, y = i === 0 ? 780 : 744 - (i-1)*18;
+    s += `BT /F1 ${size} Tf 56 ${y} Td (${ascii(l).replace(/\\/g,'\\\\').replace(/\(/g,'\\(').replace(/\)/g,'\\)')}) Tj ET\n`;
+  });
+  const objs = [
+    '<< /Type /Catalog /Pages 2 0 R >>',
+    '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+    '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>',
+    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
+    `<< /Length ${s.length} >>\nstream\n${s}endstream`,
+  ];
+  let out = '%PDF-1.4\n'; const offs = [];
+  objs.forEach((o,i) => { offs.push(out.length); out += `${i+1} 0 obj\n${o}\nendobj\n`; });
+  const x = out.length;
+  out += `xref\n0 ${objs.length+1}\n0000000000 65535 f \n` + offs.map(o => String(o).padStart(10,'0') + ' 00000 n \n').join('');
+  out += `trailer\n<< /Size ${objs.length+1} /Root 1 0 R >>\nstartxref\n${x}\n%%EOF\n`;
+  return new Blob([out], { type:'application/pdf' });
+}
+const XML = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+async function makeDocx(lines){
+  const body = lines.map((l,i) => i === 0
+    ? `<w:p><w:r><w:rPr><w:b/><w:sz w:val="36"/></w:rPr><w:t xml:space="preserve">${xmlEsc(l)}</w:t></w:r></w:p>`
+    : `<w:p><w:r><w:t xml:space="preserve">${xmlEsc(l)}</w:t></w:r></w:p>`).join('');
+  const z = await makeZip([
+    { name:'[Content_Types].xml', data: XML + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>' },
+    { name:'_rels/.rels', data: XML + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>' },
+    { name:'word/document.xml', data: XML + `<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${body}</w:body></w:document>` },
+  ]);
+  return new Blob([z], { type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
+}
+async function makeXlsx(rows){
+  const col = i => String.fromCharCode(65+i);
+  const sheet = rows.map((r,ri) => `<row r="${ri+1}">` + r.map((v,ci) => {
+    const ref = col(ci) + (ri+1);
+    return ri > 0 && /^\d+$/.test(v) ? `<c r="${ref}"><v>${v}</v></c>` : `<c r="${ref}" t="inlineStr"><is><t>${xmlEsc(v)}</t></is></c>`;
+  }).join('') + '</row>').join('');
+  const z = await makeZip([
+    { name:'[Content_Types].xml', data: XML + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>' },
+    { name:'_rels/.rels', data: XML + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>' },
+    { name:'xl/workbook.xml', data: XML + '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Sheet1" sheetId="1" r:id="rId1"/></sheets></workbook>' },
+    { name:'xl/_rels/workbook.xml.rels', data: XML + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>' },
+    { name:'xl/worksheets/sheet1.xml', data: XML + `<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>${sheet}</sheetData></worksheet>` },
+  ]);
+  return new Blob([z], { type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+}
+function makeImage(d, mime){
+  return new Promise(res => {
+    const c = document.createElement('canvas'); c.width = 900; c.height = 560;
+    const g = c.getContext('2d'), o = userById(d.ownerId);
+    g.fillStyle = '#ECECEF'; g.fillRect(0,0,900,560);
+    g.fillStyle = '#FFFFFF'; g.fillRect(70,60,760,440);
+    g.fillStyle = '#1E3A8A'; g.fillRect(70,60,760,74);
+    g.fillStyle = '#FFFFFF'; g.font = 'bold 28px Helvetica, Arial, sans-serif'; g.fillText('SAMPLE ' + d.category.toUpperCase(), 100, 108);
+    g.fillStyle = '#D3D4D9'; g.fillRect(100,170,170,210);
+    g.fillStyle = '#17181C'; g.font = 'bold 26px Helvetica, Arial, sans-serif'; g.fillText(o.name, 300, 200);
+    g.font = '20px Helvetica, Arial, sans-serif'; g.fillStyle = '#55575F';
+    g.fillText('Department: ' + o.dept, 300, 240); g.fillText('File: ' + d.name, 300, 275);
+    g.fillText('Uploaded: ' + dateFmt.format(new Date(d.uploadedAt)), 300, 310);
+    g.save(); g.translate(450,300); g.rotate(-0.35); g.fillStyle = 'rgba(207,68,52,.18)'; g.font = 'bold 120px Helvetica, Arial, sans-serif'; g.textAlign = 'center'; g.fillText('DEMO', 0, 40); g.restore();
+    c.toBlob(b => res(b), mime, 0.9);
+  });
+}
+async function fileBlob(d){
+  if (d.blob) return d.blob;
+  const lines = docLines(d);
+  switch (d.ext){
+    case 'pdf': return makePdf(lines);
+    case 'docx': return makeDocx(lines);
+    case 'xlsx': return makeXlsx(sampleRows(d));
+    case 'csv': return new Blob([sampleRows(d).map(r => r.map(v => /[",]/.test(v) ? '"' + v.replace(/"/g,'""') + '"' : v).join(',')).join('\r\n')], { type:'text/csv' });
+    case 'png': return makeImage(d, 'image/png');
+    case 'jpg': case 'jpeg': return makeImage(d, 'image/jpeg');
+    default: return new Blob([lines.join('\n')], { type:'text/plain' });
+  }
+}
+function saveBlob(blob, name){
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+}
+
+/* ---------------- Filtering ---------------- */
+function scopeDocs(){ return isAdmin() ? docs : docs.filter(d => d.ownerId === state.user.id); }
+function applyFilters(list, skipTypes=false){
+  const f = state.filters, q = f.q.trim().toLowerCase(), admin = isAdmin();
+  if (q) list = list.filter(d => d.name.toLowerCase().includes(q) || (admin && userById(d.ownerId).name.toLowerCase().includes(q)));
+  if (admin && f.owner !== 'all') list = list.filter(d => d.ownerId === f.owner);
+  if (f.category !== 'all') list = list.filter(d => d.category === f.category);
+  if (!skipTypes && f.types.size) list = list.filter(d => f.types.has(typeGroup(d.ext)));
+  if (['7','30','90'].includes(f.date)) { const min = Date.now() - Number(f.date)*DAY; list = list.filter(d => d.uploadedAt >= min); }
+  if (f.date === 'custom') {
+    if (f.from) { const a = new Date(f.from + 'T00:00:00').getTime(); list = list.filter(d => d.uploadedAt >= a); }
+    if (f.to) { const b = new Date(f.to + 'T23:59:59').getTime(); list = list.filter(d => d.uploadedAt <= b); }
+  }
+  return list;
+}
+function filteredDocs(){
+  const { key, dir } = state.sort, m = dir === 'asc' ? 1 : -1;
+  const val = d => key === 'owner' ? userById(d.ownerId).name : key === 'name' ? d.name.toLowerCase() : d[key];
+  return applyFilters(scopeDocs()).sort((a,b) => { const x = val(a), y = val(b); return x < y ? -m : x > y ? m : 0; });
+}
+const DATE_LABEL = { '7':'Last 7 days', '30':'Last 30 days', '90':'Last 90 days' };
+function activeFilterChips(){
+  const f = state.filters, chips = [];
+  if (f.q.trim()) chips.push(['q', 'Search: "' + f.q.trim() + '"']);
+  if (isAdmin() && f.owner !== 'all') chips.push(['owner', 'Owner: ' + userById(f.owner).name]);
+  if (f.category !== 'all') chips.push(['category', 'Category: ' + f.category]);
+  f.types.forEach(t => chips.push(['type:' + t, 'Type: ' + t]));
+  if (DATE_LABEL[f.date]) chips.push(['date', DATE_LABEL[f.date]]);
+  if (f.date === 'custom' && (f.from || f.to)) chips.push(['date', (f.from ? dateFmt.format(new Date(f.from)) : 'Any') + ' to ' + (f.to ? dateFmt.format(new Date(f.to)) : 'today')]);
+  return chips;
+}
+
+/* ---------------- Rendering ---------------- */
+function render(){
+  const app = $('#app');
+  app.innerHTML = state.user ? shellHtml() : loginHtml();
+  if (state.user && state.view === 'docs') { renderDocs(); renderQueue(); }
+  renderModal(); renderGuide();
+}
+
+function loginHtml(){
+  return `<div class="login">
+    <section class="login-brand">
+      <div class="brand">${logoMark}${APP_NAME}</div>
+      <h1>Every document, in one secure place.</h1>
+      <p class="lede">Team members upload and manage their own files. Administrators see everything, find any file with filters, and export a selection in one click.</p>
+      <ul class="points">
+        <li><span class="pi">${icon('lock')}</span><div><b>Private by default</b><span>Each person signs in and sees only the documents they uploaded.</span></div></li>
+        <li><span class="pi">${icon('shield')}</span><div><b>Full admin oversight</b><span>One view of every document across the organisation, with an audit trail.</span></div></li>
+        <li><span class="pi">${icon('archive')}</span><div><b>Bulk export</b><span>Download any selection as one ZIP, organised into a folder per person.</span></div></li>
+      </ul>
+      <span class="demo-tag">${icon('info','sm')} Demo build with sample data</span>
+      <div class="stack" aria-hidden="true"><div class="sheet"></div><div class="sheet"></div><div class="sheet"></div></div>
+    </section>
+    <main class="login-main">
+      <div class="login-card">
+        <div><div class="eyebrow">Welcome back</div><h2>Sign in to ${APP_NAME}</h2></div>
+        <form class="login-form" id="loginForm" novalidate>
+          <div class="field"><label for="loginEmail">Work email</label><input class="input" id="loginEmail" type="email" autocomplete="username" placeholder="name@example.com"></div>
+          <div class="field"><label for="loginPass">Password</label><input class="input" id="loginPass" type="password" autocomplete="current-password" placeholder="••••••••"></div>
+          ${state.loginError ? `<div class="form-error" role="alert">${esc(state.loginError)}</div>` : ''}
+          <button class="btn btn-primary btn-lg" type="submit">Sign in</button>
+        </form>
+        <div class="divider">Demo accounts · password ${DEMO_PASSWORD}</div>
+        <div class="accounts">
+          ${USERS.map(u => `<button class="account" data-action="quick-login" data-id="${u.id}">
+            ${avatar(u)}<span class="who"><b>${esc(u.name)}</b><span>${esc(u.email)}</span></span>
+            <span class="role-pill ${u.role === 'admin' ? 'admin' : ''}">${u.role === 'admin' ? 'Admin' : esc(u.dept)}</span>
+          </button>`).join('')}
+        </div>
+      </div>
+    </main>
+  </div>`;
+}
+
+function shellHtml(){
+  const u = state.user, admin = isAdmin();
+  const nav = (view, ic, label, count) => `<button class="nav-item ${state.view === view ? 'active' : ''}" data-action="nav" data-view="${view}">${icon(ic)}${label}${count != null ? `<span class="count">${count}</span>` : ''}</button>`;
+  return `<div class="shell">
+    <nav class="rail" aria-label="Main">
+      <div class="brand">${logoMark}${APP_NAME}</div>
+      <div class="nav-label">${admin ? 'Administration' : 'Workspace'}</div>
+      ${admin
+        ? nav('docs','files','All documents',docs.length) + nav('users','users','People',members().length) + nav('activity','activity','Activity log')
+        : nav('docs','file','My documents',scopeDocs().length)}
+      <div class="rail-foot">
+        <div class="me">${avatar(u)}<div class="who"><b>${esc(u.name)}</b><span>${admin ? 'Administrator' : esc(u.dept)}</span></div></div>
+        <button class="btn" data-action="logout">${icon('logout','sm')}Sign out</button>
+      </div>
+    </nav>
+    <main class="main">${state.view === 'users' ? usersHtml() : state.view === 'activity' ? activityHtml() : admin ? adminDocsHtml() : userDocsHtml()}</main>
+  </div>`;
+}
+
+function userDocsHtml(){
+  const mine = scopeDocs(), first = state.user.name.split(' ')[0];
+  return `<div class="page-head"><div><div class="eyebrow">${esc(state.user.dept)}</div><h1>My documents</h1><p>Hi ${esc(first)}. Upload files here and download them any time.</p></div></div>
+    <div class="drop" id="drop">
+      <div class="drop-icon">${icon('upload')}</div>
+      <div class="drop-text"><b>Drag and drop files here</b><p>PDF, Word, Excel, images and more. Up to 25 MB per file.</p></div>
+      <div class="drop-ctrl">
+        <div class="field"><label for="uploadCategory">Category</label><select class="input" id="uploadCategory">${CATEGORIES.map(c => `<option ${c === 'Other' ? 'selected' : ''}>${c}</option>`).join('')}</select></div>
+        <label class="btn btn-primary" for="fileInput" tabindex="0" id="browseBtn">${icon('upload','sm')}Browse files</label>
+        <input type="file" id="fileInput" multiple hidden>
+      </div>
+    </div>
+    <div class="queue" id="queue"></div>
+    <div class="note">${icon('lock','sm')}<span>Only you can see this list. Your administrator can access all documents for compliance.</span></div>
+    ${filtersHtml(false)}
+    <section class="panel"><div class="table-wrap" id="docTable"></div></section>
+    <p class="muted" style="font-size:12.5px">${mine.length} documents · ${fmtSize(mine.reduce((s,d) => s + d.size, 0))} used</p>`;
+}
+
+function adminDocsHtml(){
+  const total = docs.reduce((s,d) => s + d.size, 0);
+  const week = docs.filter(d => d.uploadedAt >= Date.now() - 7*DAY).length;
+  return `<div class="page-head"><div><div class="eyebrow">Administration</div><h1>All documents</h1><p>Every file uploaded by every person in the organisation.</p></div></div>
+    <div class="stats">
+      <div class="panel stat"><span class="stat-k">Documents</span><span class="stat-v">${docs.length}</span><span class="stat-d">across ${members().length} people</span></div>
+      <div class="panel stat"><span class="stat-k">Uploaded this week</span><span class="stat-v">${week}</span><span class="stat-d">last 7 days</span></div>
+      <div class="panel stat"><span class="stat-k">Storage used</span><span class="stat-v">${fmtSize(total)}</span><span class="stat-d">of 100 GB plan</span></div>
+      <div class="panel stat"><span class="stat-k">Active contributors</span><span class="stat-v">${new Set(docs.filter(d => d.uploadedAt >= Date.now() - 30*DAY).map(d => d.ownerId)).size}</span><span class="stat-d">uploaded in the last 30 days</span></div>
+    </div>
+    ${filtersHtml(true)}
+    <div id="bulk"></div>
+    <section class="panel"><div class="table-wrap" id="docTable"></div></section>`;
+}
+
+function filtersHtml(admin){
+  const f = state.filters;
+  const opt = (v, label, cur) => `<option value="${v}" ${cur === v ? 'selected' : ''}>${esc(label)}</option>`;
+  return `<section class="panel filters" aria-label="Filters">
+    <div class="f-row">
+      <div class="field grow"><label for="fQ">Search</label><div class="search-box">${icon('search','sm')}<input id="fQ" class="input" type="search" data-filter="q" value="${esc(f.q)}" placeholder="${admin ? 'File name or person' : 'File name'}" autocomplete="off"></div></div>
+      ${admin ? `<div class="field"><label for="fOwner">Owner</label><select id="fOwner" class="input" data-filter="owner">${opt('all','Everyone',f.owner)}${members().map(u => opt(u.id,u.name,f.owner)).join('')}</select></div>` : ''}
+      <div class="field"><label for="fCat">Category</label><select id="fCat" class="input" data-filter="category">${opt('all','All categories',f.category)}${CATEGORIES.map(c => opt(c,c,f.category)).join('')}</select></div>
+      <div class="field"><label for="fDate">Uploaded</label><select id="fDate" class="input" data-filter="date">${opt('any','Any time',f.date)}${opt('7','Last 7 days',f.date)}${opt('30','Last 30 days',f.date)}${opt('90','Last 90 days',f.date)}${opt('custom','Custom range…',f.date)}</select></div>
+      <div class="field custom-date" ${f.date === 'custom' ? '' : 'hidden'}><label for="fFrom">From</label><input id="fFrom" class="input" type="date" data-filter="from" value="${f.from}"></div>
+      <div class="field custom-date" ${f.date === 'custom' ? '' : 'hidden'}><label for="fTo">To</label><input id="fTo" class="input" type="date" data-filter="to" value="${f.to}"></div>
+    </div>
+    <div class="f-row types" id="typeChips"></div>
+    <div class="active-row" id="activeFilters"></div>
+  </section>`;
+}
+
+function renderDocs(){
+  const admin = isAdmin(), list = filteredDocs(), scope = scopeDocs();
+  // type chips (counts reflect every other active filter)
+  const base = applyFilters(scope, true);
+  $('#typeChips').innerHTML = `<span class="f-label">File type</span>` + TYPE_GROUPS.map(g => {
+    const n = base.filter(d => typeGroup(d.ext) === g).length;
+    return `<button class="chip-toggle" data-action="type" data-type="${g}" aria-pressed="${state.filters.types.has(g)}"><span class="tdot" style="background:${GROUP_COLOR[g]}"></span>${g}<span class="cnt">${n}</span></button>`;
+  }).join('');
+  // active filter summary
+  const chips = activeFilterChips();
+  $('#activeFilters').innerHTML = `<span>Showing <b class="num">${list.length}</b> of <span class="num">${scope.length}</span> documents</span>`
+    + chips.map(([k,label]) => `<span class="af-chip">${esc(label)}<button data-action="clear-filter" data-key="${esc(k)}" aria-label="Remove filter ${esc(label)}">${icon('x','sm')}</button></span>`).join('')
+    + (chips.length ? `<button class="link" data-action="clear-all">Clear all</button>` : '');
+  // bulk bar
+  if (admin) {
+    const sel = [...state.selected].map(docById).filter(Boolean);
+    $('#bulk').innerHTML = sel.length
+      ? `<div class="bulk" role="region" aria-label="Selection"><span><b class="num">${sel.length}</b> selected · <span class="num">${fmtSize(sel.reduce((s,d) => s + d.size, 0))}</span></span>
+          ${sel.length < list.length ? `<button class="link" data-action="select-all">Select all ${list.length} matching</button>` : ''}
+          <span class="spacer"></span>
+          <button class="btn" data-action="clear-sel">Clear</button>
+          <button class="btn" data-action="open-download" data-mode="files">${icon('download','sm')}Download files</button>
+          <button class="btn btn-primary" data-action="open-download" data-mode="zip">${icon('archive','sm')}Download ZIP</button></div>`
+      : `<div class="bulk-hint">${icon('info','sm')}Tick documents to download them together as a ZIP or as separate files.</div>`;
+  }
+  // table
+  const sortTh = (key, label, cls='') => { const on = state.sort.key === key; return `<th class="${cls}"><button class="sort ${on ? 'on' : ''}" data-action="sort" data-key="${key}">${label}<span class="arr">${on ? (state.sort.dir === 'asc' ? '▲' : '▼') : '▼'}</span></button></th>`; };
+  if (!list.length) {
+    const none = !scope.length;
+    $('#docTable').innerHTML = `<div class="empty"><div class="drop-icon">${icon(none ? 'file' : 'filter')}</div>
+      <b>${none ? 'No documents yet' : 'No documents match these filters'}</b>
+      <span>${none ? 'Upload your first file using the box above.' : 'Try removing a filter or widening the date range.'}</span>
+      ${none ? '' : '<button class="btn" data-action="clear-all">Clear filters</button>'}</div>`;
+    return;
+  }
+  const allSel = list.every(d => state.selected.has(d.id)), someSel = list.some(d => state.selected.has(d.id));
+  $('#docTable').innerHTML = `<table><thead><tr>
+      ${admin ? `<th class="c-check"><input type="checkbox" id="selAll" data-action="toggle-all" aria-label="Select all matching documents" ${allSel ? 'checked' : ''}></th>` : ''}
+      ${sortTh('name','Name')}${admin ? sortTh('owner','Owner') : ''}${sortTh('category','Category')}${sortTh('size','Size','r')}${sortTh('uploadedAt','Uploaded')}<th class="c-act"><span class="sr" hidden>Actions</span></th>
+    </tr></thead><tbody>${list.map(d => rowHtml(d, admin)).join('')}</tbody></table>`;
+  const sa = $('#selAll'); if (sa) sa.indeterminate = someSel && !allSel;
+}
+
+function rowHtml(d, admin){
+  const o = userById(d.ownerId), sel = state.selected.has(d.id);
+  return `<tr class="${sel ? 'is-sel' : ''} ${admin ? 'selectable' : ''}" data-id="${d.id}">
+    ${admin ? `<td class="c-check"><input type="checkbox" data-action="toggle" data-id="${d.id}" ${sel ? 'checked' : ''} aria-label="Select ${esc(d.name)}"></td>` : ''}
+    <td><div class="fname">${typeBadge(d.ext)}<div class="fname-text"><span class="fn">${esc(d.name)}${state.newIds.has(d.id) ? '<span class="pill-new">New</span>' : ''}</span><span class="fsub">${typeGroup(d.ext)}</span></div></div></td>
+    ${admin ? `<td><span class="owner">${avatar(o,'sm')}${esc(o.name)}</span></td>` : ''}
+    <td><span class="cat">${esc(d.category)}</span></td>
+    <td class="r num">${fmtSize(d.size)}</td>
+    <td class="when num">${fmtWhen(d.uploadedAt)}</td>
+    <td class="c-act">
+      <button class="icon-btn" data-action="download" data-id="${d.id}" title="Download" aria-label="Download ${esc(d.name)}">${icon('download')}</button>
+      ${admin ? '' : `<button class="icon-btn danger" data-action="ask-delete" data-id="${d.id}" title="Delete" aria-label="Delete ${esc(d.name)}">${icon('trash')}</button>`}
+    </td></tr>`;
+}
+
+function renderQueue(){
+  const q = $('#queue'); if (!q) return;
+  q.innerHTML = uploads.map(u => `<div class="panel q-item">${typeBadge(extOf(u.name))}
+    <div style="min-width:0"><div class="q-name">${esc(u.name)}</div><div class="bar"><i style="width:${u.progress}%"></i></div></div>
+    <span class="q-state ${u.progress >= 100 ? 'ok' : ''}">${u.progress >= 100 ? 'Uploaded' : Math.floor(u.progress) + '% of ' + fmtSize(u.size)}</span></div>`).join('');
+}
+
+function usersHtml(){
+  const rows = members().map(u => {
+    const mine = docs.filter(d => d.ownerId === u.id);
+    const last = mine.reduce((m,d) => Math.max(m, d.uploadedAt), 0);
+    return `<tr><td><span class="owner">${avatar(u)}<span class="fname-text"><span class="fn">${esc(u.name)}</span><span class="fsub">${esc(u.email)}</span></span></span></td>
+      <td>${esc(u.dept)}</td><td class="r num">${mine.length}</td><td class="r num">${fmtSize(mine.reduce((s,d) => s + d.size, 0))}</td>
+      <td class="when num">${last ? fmtWhen(last) : '-'}</td>
+      <td class="c-act"><button class="btn" data-action="view-user" data-id="${u.id}">View documents</button></td></tr>`;
+  }).join('');
+  return `<div class="page-head"><div><div class="eyebrow">Administration</div><h1>People</h1><p>Everyone who can sign in and upload documents.</p></div></div>
+    <section class="panel"><div class="table-wrap"><table><thead><tr><th>Person</th><th>Department</th><th class="r">Documents</th><th class="r">Storage</th><th>Last upload</th><th class="c-act"></th></tr></thead><tbody>${rows}</tbody></table></div></section>`;
+}
+
+function activityHtml(){
+  const label = { upload:['up','Uploaded'], download:['down','Downloaded'], delete:['del','Deleted'], login:['','Signed in'] };
+  return `<div class="page-head"><div><div class="eyebrow">Administration</div><h1>Activity log</h1><p>Every sign-in, upload, download and deletion, newest first.</p></div></div>
+    <section class="panel">${activity.map(a => { const u = userById(a.actor), [cls,lab] = label[a.verb];
+      return `<div class="act">${avatar(u)}<div class="what"><b>${esc(u.name)}</b> <span class="verb ${cls}">${lab}</span><span class="t">${esc(a.text)}</span></div><span class="muted num" style="font-size:12.5px;white-space:nowrap">${timeAgo(a.at)}</span></div>`; }).join('')}</section>`;
+}
+
+function renderModal(){
+  const m = state.modal, root = $('#modalRoot');
+  queueMicrotask(renderGuide); // keeps the walkthrough's Next label in step with the dialog
+  if (!m) { root.innerHTML = ''; return; }
+  if (m.kind === 'delete') {
+    const d = docById(m.id);
+    root.innerHTML = `<div class="overlay" data-action="overlay"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+      <h3 id="mTitle">Delete this document?</h3><p><b>${esc(d.name)}</b> will be removed for you and your administrator. This can't be undone.</p>
+      <div class="modal-foot"><button class="btn" data-action="close-modal">Cancel</button><button class="btn btn-primary" style="background:var(--danger);border-color:var(--danger);color:var(--on-color)" data-action="confirm-delete">Delete document</button></div></div></div>`;
+    return;
+  }
+  const sel = [...state.selected].map(docById).filter(Boolean);
+  const size = fmtSize(sel.reduce((s,d) => s + d.size, 0));
+  const tree = zipNames(sel, m.folders);
+  root.innerHTML = `<div class="overlay" data-action="overlay"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+    <div class="modal-head"><div><div class="eyebrow">Download</div><h3 id="mTitle">${sel.length} document${sel.length === 1 ? '' : 's'} · ${size}</h3></div>
+      <button class="icon-btn" data-action="close-modal" aria-label="Close">${icon('x')}</button></div>
+    <div class="opts">
+      <label class="opt"><input type="radio" name="dlmode" value="zip" ${m.mode === 'zip' ? 'checked' : ''} data-action="mode"><span class="oi">${icon('archive')}</span><span><b>One ZIP archive</b><span>A single file, easiest to share or store</span></span></label>
+      <label class="opt"><input type="radio" name="dlmode" value="files" ${m.mode === 'files' ? 'checked' : ''} data-action="mode"><span class="oi">${icon('files')}</span><span><b>Separate files</b><span>${sel.length} individual downloads</span></span></label>
+    </div>
+    ${m.mode === 'zip' ? `
+      <label class="check-row"><input type="checkbox" id="mFolders" data-action="folders" ${m.folders ? 'checked' : ''}>Organise into folders by owner</label>
+      <div class="field"><label for="mName">ZIP file name</label><input class="input" id="mName" value="${esc(m.filename)}"></div>
+      <div class="preview" aria-label="ZIP contents">${esc(m.filename)}\n${tree.slice(0,8).map(n => '  ' + n).join('\n')}${tree.length > 8 ? '\n  … and ' + (tree.length - 8) + ' more' : ''}</div>`
+      : `<p class="muted" style="font-size:13px">Your browser may ask once to allow multiple downloads. Choose Allow.</p>`}
+    ${m.busy ? `<div><div class="bar"><i style="width:${Math.round(m.progress*100)}%"></i></div><p class="muted" style="font-size:12.5px;margin-top:6px">Preparing ${Math.round(m.progress*sel.length)} of ${sel.length}…</p></div>` : ''}
+    <div class="modal-foot"><button class="btn" data-action="close-modal" ${m.busy ? 'disabled' : ''}>Cancel</button>
+      <button class="btn btn-primary" data-action="run-download" ${m.busy ? 'disabled' : ''}>${icon('download','sm')}${m.mode === 'zip' ? 'Download ZIP' : 'Download ' + sel.length + ' files'}</button></div>
+  </div></div>`;
+}
+
+function renderGuide(){
+  const g = $('#guide'), done = state.guideDone;
+  const current = GUIDE.find(s => !done.has(s.id));
+  g.className = 'guide' + (state.guideOpen ? '' : ' collapsed');
+  g.innerHTML = `<button class="guide-head" data-action="guide-toggle" aria-expanded="${state.guideOpen}">${icon('map','sm')}<b>Demo walkthrough</b><span class="gp">${done.size} of ${GUIDE.length}</span>${icon('chevron','sm')}</button>
+    <div class="gbar"><i style="width:${done.size / GUIDE.length * 100}%"></i></div>
+    <div class="g-body"><ol class="g-steps">${GUIDE.map((s,i) => {
+      const isDone = done.has(s.id), isCur = current && current.id === s.id;
+      return `<li class="g-step ${isDone ? 'done' : ''} ${isCur ? 'current' : ''}">
+        <button class="g-num" data-action="guide-mark" data-id="${s.id}" title="${isDone ? 'Mark as not done' : 'Mark as done'}">${isDone ? icon('check','sm') : i+1}</button>
+        <span class="g-title">${s.title}</span>
+        ${isCur ? `<div class="g-detail"><span>${esc(s.hint)}</span><span class="g-say"><span class="eyebrow">Say</span>${esc(s.say)}</span></div>` : ''}
+      </li>`; }).join('')}</ol>
+      ${!current ? `<p style="padding:8px;font-size:13px;color:var(--ink-2)">Walkthrough complete. Use Reset demo to run it again.</p>` : ''}</div>
+    <div class="g-foot">
+      <button class="link" data-action="reset" style="font-size:12.5px;color:var(--ink-3)">Reset demo</button>
+      <span class="muted" title="Keyboard shortcuts"><span class="kbd">←</span> <span class="kbd">→</span></span>
+      <div class="g-nav">
+        <button class="btn" data-action="guide-back" ${current === GUIDE[0] ? 'disabled' : ''}>Back</button>
+        <button class="btn btn-primary" data-action="guide-next" ${current ? '' : 'disabled'}>${!current ? 'Done' : (current.id === 'zip' && state.modal && state.modal.kind === 'download') ? 'Download' : 'Next'} ${current ? '→' : ''}</button>
+      </div>
+    </div>`;
+}
+
+/* ---------------- Actions ---------------- */
+function login(u){
+  state.user = u; state.loginError = ''; state.view = 'docs';
+  state.filters = freshFilters(); state.selected.clear(); state.sort = { key:'uploadedAt', dir:'desc' };
+  log('login', u.role === 'admin' ? 'as administrator' : '');
+  guideDone(u.role === 'admin' ? 'login-admin' : 'login-user');
+  render(); window.scrollTo(0,0);
+}
+function logout(){
+  if (state.user && !isAdmin() && state.guideDone.has('login-user')) guideDone('private');
+  state.user = null; state.modal = null; uploads = [];
+  render(); window.scrollTo(0,0);
+}
+function setFilter(key, val){
+  state.filters[key] = val;
+  if (key === 'date') document.querySelectorAll('.custom-date').forEach(el => el.hidden = val !== 'custom');
+  afterFilterChange();
+}
+function afterFilterChange(){
+  if (isAdmin() && activeFilterChips().length) guideDone('filter');
+  const visible = new Set(filteredDocs().map(d => d.id));
+  state.selected.forEach(id => { if (!visible.has(id)) state.selected.delete(id); });
+  renderDocs();
+}
+function syncFilterInputs(){
+  const f = state.filters;
+  const set = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+  set('fQ', f.q); set('fOwner', f.owner); set('fCat', f.category); set('fDate', f.date); set('fFrom', f.from); set('fTo', f.to);
+  document.querySelectorAll('.custom-date').forEach(el => el.hidden = f.date !== 'custom');
+}
+function toggleSelect(id){
+  state.selected.has(id) ? state.selected.delete(id) : state.selected.add(id);
+  if (state.selected.size >= 2) guideDone('select');
+  renderDocs();
+}
+function zipNames(list, folders){
+  const used = new Set();
+  return list.map(d => {
+    const dir = folders ? userById(d.ownerId).name + '/' : '';
+    let name = dir + d.name, n = 2;
+    const dot = d.name.lastIndexOf('.'), stem = dot > 0 ? d.name.slice(0,dot) : d.name, ext = dot > 0 ? d.name.slice(dot) : '';
+    while (used.has(name.toLowerCase())) name = dir + stem + ' (' + (n++) + ')' + ext;
+    used.add(name.toLowerCase());
+    return name;
+  });
+}
+async function runDownload(){
+  const m = state.modal, sel = [...state.selected].map(docById).filter(Boolean);
+  if (!sel.length) return;
+  if (m.mode === 'zip') {
+    const nameEl = $('#mName');
+    let fname = (nameEl ? nameEl.value : m.filename).trim().replace(/[\\/:*?"<>|]/g,'-') || 'documents';
+    if (!/\.zip$/i.test(fname)) fname += '.zip';
+    m.filename = fname; m.busy = true; m.progress = 0; renderModal();
+    const names = zipNames(sel, m.folders), entries = [];
+    for (let i=0;i<sel.length;i++){
+      entries.push({ name:names[i], data: await fileBlob(sel[i]) });
+      m.progress = (i+1)/sel.length; renderModal();
+      await sleep(Math.min(120, 900/sel.length));
+    }
+    const zip = await makeZip(entries);
+    saveBlob(zip, fname);
+    log('download', `ZIP of ${sel.length} document${sel.length === 1 ? '' : 's'} (${fname})`);
+    guideDone('zip');
+    toast(`${fname} downloaded with ${sel.length} file${sel.length === 1 ? '' : 's'}`);
+  } else {
+    m.busy = true; m.progress = 0; renderModal();
+    for (let i=0;i<sel.length;i++){
+      saveBlob(await fileBlob(sel[i]), sel[i].name);
+      m.progress = (i+1)/sel.length; renderModal();
+      await sleep(350);
+    }
+    log('download', `${sel.length} separate file${sel.length === 1 ? '' : 's'}`);
+    toast(`${sel.length} file${sel.length === 1 ? '' : 's'} downloaded`);
+  }
+  state.modal = null; state.selected.clear(); renderModal(); renderDocs();
+}
+function handleFiles(fileList){
+  const catEl = $('#uploadCategory'), cat = catEl ? catEl.value : 'Other';
+  [...fileList].forEach(file => {
+    if (file.size > MAX_BYTES) { toast(`${file.name} is larger than 25 MB. Choose a smaller file.`, 'err'); return; }
+    const item = { id:uid(), name:file.name, size:file.size, progress:0 };
+    uploads.push(item); renderQueue();
+    const step = () => {
+      item.progress = Math.min(100, item.progress + 9 + Math.random()*16);
+      renderQueue();
+      if (item.progress < 100) return setTimeout(step, 110);
+      if (!state.user || isAdmin()) { uploads = uploads.filter(u => u !== item); return; }
+      addDoc(file, cat);
+      toast(`Uploaded ${file.name}`);
+      if (state.view === 'docs') { renderDocs(); const c = document.querySelector('.nav-item .count'); if (c) c.textContent = scopeDocs().length; }
+      setTimeout(() => { uploads = uploads.filter(u => u !== item); renderQueue(); }, 1400);
+    };
+    setTimeout(step, 150);
+  });
+}
+function addDoc(file, cat){
+  const d = { id:uid(), ownerId:state.user.id, name:file.name, ext:extOf(file.name), category:cat, size:file.size, uploadedAt:Date.now(), blob:file };
+  docs.push(d); state.newIds.add(d.id);
+  log('upload', d.name); guideDone('upload');
+  return d;
+}
+
+/* ---------------- Walkthrough: Next / Back ---------------- */
+// Where to draw the eye once a step becomes the current one.
+const SPOT = {
+  'login-user':'.account[data-id="u1"]', 'upload':'#drop', 'private':'.note', 'login-admin':'.account[data-id="admin"]',
+  'filter':'.filters', 'select':'#docTable', 'zip':'[data-action="open-download"][data-mode="zip"]', 'activity':'[data-view="activity"]',
+};
+const curStep = () => GUIDE.findIndex(s => !state.guideDone.has(s.id));
+function spot(sel){
+  const el = sel && document.querySelector(sel);
+  if (!el) return;
+  el.scrollIntoView({ block:'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  el.classList.remove('spot'); void el.offsetWidth; el.classList.add('spot');
+  setTimeout(() => el.classList.remove('spot'), 2400);
+}
+function spotCurrent(){ const i = curStep(); if (i >= 0 && !state.modal) spot(SPOT[GUIDE[i].id]); }
+function ensureUser(id){ if (!state.user || state.user.id !== id) login(userById(id)); }
+function ensureDocs(){ if (state.view !== 'docs') { state.view = 'docs'; render(); } }
+function sampleUploadFile(){
+  const lines = ['Bank Statement November 2026', 'Owner: Aarav Mehta (Finance)', 'Category: Report', '', 'Sample file uploaded during the ' + APP_NAME + ' demo.'];
+  return new File([makePdf(lines)], 'Bank_Statement_Nov_2026.pdf', { type:'application/pdf' });
+}
+function selectSome(){ if (!state.selected.size) filteredDocs().slice(0,4).forEach(d => state.selected.add(d.id)); }
+// Each step's action. `instant` is used when Back rebuilds the earlier steps without animation or real downloads.
+const STEP_ACTIONS = {
+  'login-user': () => ensureUser('u1'),
+  'upload': instant => {
+    ensureUser('u1'); ensureDocs();
+    if (instant) { addDoc(sampleUploadFile(), 'Report'); return; }
+    if (uploads.length) return;
+    const c = $('#uploadCategory'); if (c) c.value = 'Report';
+    handleFiles([sampleUploadFile()]);
+  },
+  'private': () => { if (state.user) logout(); guideDone('private'); },
+  'login-admin': () => ensureUser('admin'),
+  'filter': () => {
+    ensureUser('admin'); ensureDocs();
+    state.filters.types = new Set(['PDF']); state.filters.date = '30';
+    syncFilterInputs(); afterFilterChange();
+  },
+  'select': () => { ensureUser('admin'); ensureDocs(); selectSome(); guideDone('select'); renderDocs(); },
+  'zip': instant => {
+    ensureUser('admin'); ensureDocs(); selectSome(); renderDocs();
+    if (instant) { log('download', `ZIP of ${state.selected.size} documents`); state.selected.clear(); guideDone('zip'); renderDocs(); return; }
+    if (state.modal && state.modal.kind === 'download') { if (!state.modal.busy) { state.modal.mode = 'zip'; runDownload(); } return; }
+    openDownload('zip');
+  },
+  'activity': () => { ensureUser('admin'); state.view = 'activity'; state.selected.clear(); guideDone('activity'); render(); },
+};
+function guideNext(){
+  const i = curStep(); if (i < 0) return;
+  STEP_ACTIONS[GUIDE[i].id](false);
+  setTimeout(spotCurrent, 80);
+}
+function guideBack(){
+  const i = curStep() < 0 ? GUIDE.length : curStep();
+  if (i === 0) return;
+  // Rebuild the demo from the start up to the step before this one.
+  seed(); state.user = null; state.modal = null; state.view = 'docs'; state.guideDone.clear();
+  for (let j = 0; j < i - 1; j++) STEP_ACTIONS[GUIDE[j].id](true);
+  render(); window.scrollTo(0,0);
+  setTimeout(spotCurrent, 80);
+}
+function openDownload(mode){
+  state.modal = { kind:'download', mode, folders:true, filename:`documents-${new Date().toISOString().slice(0,10)}.zip`, busy:false, progress:0 };
+  renderModal();
+}
+
+document.addEventListener('click', async e => {
+  const t = e.target.closest('[data-action]');
+  if (!t) {
+    const row = e.target.closest('tr.selectable[data-id]');
+    if (row) toggleSelect(row.dataset.id);
+    return;
+  }
+  const a = t.dataset.action, id = t.dataset.id;
+  switch (a){
+    case 'quick-login': login(userById(id)); break;
+    case 'logout': logout(); break;
+    case 'nav':
+      state.view = t.dataset.view; state.selected.clear();
+      if (state.view === 'activity') guideDone('activity');
+      render(); window.scrollTo(0,0); break;
+    case 'view-user':
+      state.view = 'docs'; state.filters = freshFilters(); state.filters.owner = id; state.selected.clear();
+      render(); guideDone('filter'); break;
+    case 'type':
+      state.filters.types.has(t.dataset.type) ? state.filters.types.delete(t.dataset.type) : state.filters.types.add(t.dataset.type);
+      afterFilterChange(); break;
+    case 'clear-filter': {
+      const k = t.dataset.key, f = state.filters;
+      if (k.startsWith('type:')) f.types.delete(k.slice(5));
+      else if (k === 'date') { f.date = 'any'; f.from = ''; f.to = ''; }
+      else f[k] = k === 'q' ? '' : 'all';
+      syncFilterInputs(); afterFilterChange(); break; }
+    case 'clear-all': state.filters = freshFilters(); syncFilterInputs(); afterFilterChange(); break;
+    case 'sort': {
+      const k = t.dataset.key;
+      state.sort = state.sort.key === k ? { key:k, dir: state.sort.dir === 'asc' ? 'desc' : 'asc' } : { key:k, dir: k === 'uploadedAt' || k === 'size' ? 'desc' : 'asc' };
+      renderDocs(); break; }
+    case 'toggle': toggleSelect(id); break;
+    case 'toggle-all': {
+      const list = filteredDocs(), all = list.every(d => state.selected.has(d.id));
+      list.forEach(d => all ? state.selected.delete(d.id) : state.selected.add(d.id));
+      if (state.selected.size >= 2) guideDone('select');
+      renderDocs(); break; }
+    case 'select-all': filteredDocs().forEach(d => state.selected.add(d.id)); guideDone('select'); renderDocs(); break;
+    case 'clear-sel': state.selected.clear(); renderDocs(); break;
+    case 'download': {
+      const d = docById(id);
+      saveBlob(await fileBlob(d), d.name);
+      log('download', d.name); toast(`Downloaded ${d.name}`); break; }
+    case 'open-download': openDownload(t.dataset.mode); break;
+    case 'guide-next': guideNext(); break;
+    case 'guide-back': guideBack(); break;
+    case 'mode': state.modal.mode = t.value; renderModal(); break;
+    case 'folders': state.modal.folders = t.checked; { const n = $('#mName'); if (n) state.modal.filename = n.value; } renderModal(); break;
+    case 'run-download': runDownload(); break;
+    case 'overlay': if (e.target === t && !state.modal.busy) { state.modal = null; renderModal(); } break;
+    case 'close-modal': state.modal = null; renderModal(); break;
+    case 'ask-delete': state.modal = { kind:'delete', id }; renderModal(); break;
+    case 'confirm-delete': {
+      const d = docById(state.modal.id);
+      docs = docs.filter(x => x !== d); log('delete', d.name);
+      state.modal = null; renderModal(); render(); toast(`Deleted ${d.name}`); break; }
+    case 'guide-toggle': state.guideOpen = !state.guideOpen; renderGuide(); break;
+    case 'guide-mark': state.guideDone.has(id) ? state.guideDone.delete(id) : state.guideDone.add(id); renderGuide(); break;
+    case 'reset':
+      seed(); state.user = null; state.modal = null; state.guideDone.clear(); state.guideOpen = true;
+      render(); window.scrollTo(0,0); toast('Demo reset to the starting sample data'); break;
+  }
+});
+document.addEventListener('input', e => {
+  const key = e.target.dataset && e.target.dataset.filter;
+  if (key && state.user) setFilter(key, e.target.value);
+});
+document.addEventListener('change', e => {
+  if (e.target.id === 'fileInput') { handleFiles(e.target.files); e.target.value = ''; }
+});
+document.addEventListener('submit', e => {
+  if (e.target.id !== 'loginForm') return;
+  e.preventDefault();
+  const email = $('#loginEmail').value.trim().toLowerCase(), pass = $('#loginPass').value;
+  const u = USERS.find(x => x.email === email);
+  if (!u || pass !== DEMO_PASSWORD) {
+    state.loginError = 'That email and password don\'t match a demo account. Use one of the accounts below.';
+    render(); $('#loginEmail').value = email; return;
+  }
+  login(u);
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && state.modal && !state.modal.busy) { state.modal = null; renderModal(); }
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.id === 'browseBtn') { e.preventDefault(); $('#fileInput').click(); }
+  const typing = /^(SELECT|TEXTAREA)$/.test(e.target.tagName) || (e.target.tagName === 'INPUT' && e.target.type !== 'checkbox');
+  if (!typing && !e.metaKey && !e.ctrlKey && !e.altKey) {
+    if (e.key === 'ArrowRight') { e.preventDefault(); guideNext(); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); guideBack(); }
+  }
+});
+// drag and drop
+let dragDepth = 0;
+document.addEventListener('dragenter', e => { const d = $('#drop'); if (!d) return; dragDepth++; d.classList.add('over'); });
+document.addEventListener('dragleave', e => { const d = $('#drop'); if (!d) return; if (--dragDepth <= 0) { dragDepth = 0; d.classList.remove('over'); } });
+document.addEventListener('dragover', e => e.preventDefault());
+document.addEventListener('drop', e => {
+  e.preventDefault(); dragDepth = 0;
+  const d = $('#drop'); if (!d) return; d.classList.remove('over');
+  if (e.dataTransfer && e.dataTransfer.files.length) handleFiles(e.dataTransfer.files);
+});
+
+seed();
+render();
+</script>
+</body>
+</html>
